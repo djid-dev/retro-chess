@@ -17,8 +17,8 @@ Las fases van en orden: cada una se apoya en la anterior.
 - [x] Instalar Vitest y cubrir las reglas actuales: movimientos, jaque, mate, ahogado y enroque
 - [x] Separar las reglas en `src/rules/`, con un archivo por pieza, jugada especial y final de partida
 - [x] Mover la ejecución de jugadas de `GameBoard.tsx` a una única acción del store
-- [ ] Guardar el historial de jugadas (origen, destino, pieza, captura)
-- [ ] Añadir una acción para reiniciar la partida
+- [x] Guardar el historial de jugadas (origen, destino, pieza, captura)
+- [x] Añadir una acción para reiniciar la partida
 
 **Lista cuando:** los tests pasan y `GameBoard.tsx` solo se ocupa de la interfaz.
 
@@ -35,10 +35,10 @@ Las fases van en orden: cada una se apoya en la anterior.
 
 ## Fase 4: Mejorar la partida
 
-- [ ] Botón de nueva partida
+- [x] Botón de nueva partida
 - [ ] Aviso de fin de partida con el resultado y el motivo
 - [ ] Resaltar la última jugada y el rey en jaque
-- [ ] Lista de jugadas en notación algebraica
+- [x] Lista de jugadas en notación algebraica
 - [ ] Piezas capturadas
 - [ ] Deshacer jugada
 - [ ] Rendirse y ofrecer tablas

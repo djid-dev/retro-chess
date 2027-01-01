@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "../styles/GameBoardStyles.css";
 import Cell from "./Cell";
 import Piece from "./Piece";
@@ -41,6 +41,10 @@ function GameBoard() {
   // Un click que sucede justo después de soltar un arrastre real no debe
   // volver a procesarse como si fuera un click independiente
   const suppressNextClickRef = useRef(false);
+
+  // Corta el arrastre en curso si el tablero se desmonta (al reiniciar)
+  const stopDraggingRef = useRef<(() => void) | null>(null);
+  useEffect(() => () => stopDraggingRef.current?.(), []);
 
   const positionGhost = (x: number, y: number) => {
     if (ghostRef.current) {
@@ -138,6 +142,7 @@ function GameBoard() {
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("pointerup", handlePointerUp);
       window.removeEventListener("pointercancel", handlePointerCancel);
+      stopDraggingRef.current = null;
 
       if (!isDragging) return;
 
@@ -175,6 +180,7 @@ function GameBoard() {
       }
     };
 
+    stopDraggingRef.current = stopDragging;
     window.addEventListener("pointermove", handlePointerMove);
     window.addEventListener("pointerup", handlePointerUp);
     window.addEventListener("pointercancel", handlePointerCancel);

@@ -4,9 +4,13 @@ import { pieceRules } from "./pieces";
 import { specialRules } from "./special";
 import type { Board, Color, GamePosition, Square } from "./types";
 
+/** Regla especial a la que corresponde la jugada, si la hay. */
+export const findSpecialRule = (position: GamePosition, from: Square, to: Square) =>
+  specialRules.find((rule) => rule.matches(position, from, to));
+
 /** Tablero resultante de una jugada, ya sea normal o especial. */
 export function applyMove(position: GamePosition, from: Square, to: Square): Board {
-  const special = specialRules.find((rule) => rule.matches(position, from, to));
+  const special = findSpecialRule(position, from, to);
 
   return special
     ? special.apply(position.board, from, to)

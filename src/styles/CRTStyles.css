@@ -25,6 +25,7 @@
    Jaque mate: se enciende toda la pantalla */
 .crt-check .terminal,
 .crt-check .in-check,
+.crt .terminal-option-danger,
 .crt-checkmate {
   --ink: #ff4a3d;
   --paper: #1a0303;

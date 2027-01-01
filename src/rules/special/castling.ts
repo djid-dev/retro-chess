@@ -75,6 +75,9 @@ const apply: SpecialRule["apply"] = (board, from, to) => {
   );
 };
 
+const getNotation: SpecialRule["getNotation"] = (from, to) =>
+  to.column > from.column ? "0-0" : "0-0-0";
+
 // Se pierde el derecho si se mueve el rey, o si la torre sale de su esquina o la capturan en ella
 const afterMove: SpecialRule["afterMove"] = ({ board, castlingRights }, from, to) => {
   const movedPiece = getPiece(board, from);
@@ -98,4 +101,4 @@ const initialSide = { kingMoved: false, leftRookMoved: false, rightRookMoved: fa
 
 export const initialCastlingRights: CastlingRights = { W: initialSide, B: initialSide };
 
-export const castling: SpecialRule = { getMoves, matches, apply, afterMove };
+export const castling: SpecialRule = { getMoves, matches, apply, getNotation, afterMove };

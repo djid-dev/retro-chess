@@ -38,10 +38,10 @@ describe("jaque", () => {
 describe("estado de la partida", () => {
   it("alterna el turno y suma una ronda cuando juegan las negras", () => {
     const afterWhite = play(initialGameState, "e2e4");
-    expect(afterWhite).toMatchObject({ colorTurn: "B", round: 0, gameState: "playing" });
+    expect(afterWhite).toMatchObject({ colorTurn: "B", round: 1, gameState: "playing" });
 
     const afterBlack = play(afterWhite, "e7e5");
-    expect(afterBlack).toMatchObject({ colorTurn: "W", round: 1, gameState: "playing" });
+    expect(afterBlack).toMatchObject({ colorTurn: "W", round: 2, gameState: "playing" });
   });
 
   it("no modifica el estado anterior", () => {
@@ -60,7 +60,7 @@ describe("estado de la partida", () => {
 
   it("mate del loco: ganan las negras", () => {
     const state = play(initialGameState, "f2f3 e7e5 g2g4 d8h4");
-    expect(state).toMatchObject({ gameState: "checkmate", winner: "B" });
+    expect(state).toMatchObject({ gameState: "checkmate", winner: "B", round: 2 });
   });
 
   it("mate del pastor: ganan las blancas", () => {

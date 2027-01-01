@@ -87,6 +87,15 @@
   text-shadow: none;
 }
 
+/* Espera confirmación: en rojo, también con el cursor encima */
+.terminal-option-danger,
+.terminal-option-danger:hover,
+.terminal-option-danger:focus-visible {
+  background: var(--ink);
+  color: var(--paper);
+  text-shadow: none;
+}
+
 /* Vídeo inverso: fila resaltada y pie de mensajes */
 .terminal-row-active,
 .terminal-prompt {

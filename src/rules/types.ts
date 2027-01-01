@@ -26,11 +26,21 @@ export type GamePosition = {
   castlingRights: CastlingRights;
 };
 
+export type MoveRecord = {
+  from: Square;
+  to: Square;
+  piece: string;
+  captured: string | null;
+  // Notación algebraica ("Cf3", "exd5", "0-0")
+  notation: string;
+};
+
 export type GameState = GamePosition & {
   colorTurn: Color;
   round: number;
   gameState: GameStatus;
   winner: Color | null;
+  history: MoveRecord[];
 };
 
 // Contrato de cada pieza (carpeta pieces/)
@@ -47,6 +57,8 @@ export type SpecialRule = {
   // Indica si la jugada corresponde a esta regla
   matches: (position: GamePosition, from: Square, to: Square) => boolean;
   apply: (board: Board, from: Square, to: Square) => Board;
+  // Cómo se escribe la jugada, si no sigue la notación normal
+  getNotation?: (from: Square, to: Square) => string;
   // Datos que la regla debe actualizar tras cualquier jugada, sea suya o no
   afterMove?: (position: GamePosition, from: Square, to: Square) => Partial<GamePosition>;
 };
