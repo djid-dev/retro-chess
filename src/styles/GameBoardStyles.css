@@ -1,13 +1,25 @@
 :root {
-  /* El tamaño de casilla escala con el más restrictivo entre ancho y alto de
-     ventana, para que el tablero completo (8 casillas + índices) siempre
-     entre en pantalla sin importar la proporción del monitor */
-  --square-size: clamp(32px, min(10vw, 8vh), 110px);
+  /* Espacio alrededor del tablero */
+  --board-margin-top: clamp(16px, 10.5vh, 100px);
+  --board-margin-bottom: 20px;
+  /* Ancho reservado para el panel de información cuando va al lado */
+  --info-space: 300px;
+
+  /* Casilla más grande que cabe a lo ancho y a lo alto, descontando índices,
+     bordes y márgenes */
+  --square-fit-width: calc((100vw - var(--info-space) - var(--index-size) - var(--index-gap) - 50px) / 8);
+  --square-fit-height: calc((100vh - var(--board-margin-top) - var(--board-margin-bottom) - 80px) / 8);
+
+  /* Tamaño ideal de 70px a 110px; solo baja de 70px si no cabe en pantalla */
+  --square-size: max(
+    28px,
+    min(clamp(70px, 8vh, 110px), var(--square-fit-width), var(--square-fit-height))
+  );
   --board-gap: 0px;
-  --index-gap: clamp(4px, 1.5vw, 10px);
-  --index-size: clamp(22px, min(4vw, 3vh), 40px);
+  --index-gap: clamp(8px, 1.5vw, 10px);
+  --index-size: clamp(30px, min(4vw, 3vh), 40px);
   --index-bg: #fae2a0;
-  --index-font-size: clamp(14px, min(3.5vw, 2.6vh), 30px);
+  --index-font-size: clamp(16px, min(3.5vw, 2.6vh), 30px);
 }
 
 /* Contenedor general */
@@ -16,15 +28,23 @@
   flex-direction: column;
   width: fit-content;
   max-width: 100%;
-  margin: 40px auto 20px;
+  margin: var(--board-margin-top) auto var(--board-margin-bottom);
   padding: 0 12px;
   box-sizing: border-box;
   overflow-x: auto;
 }
 
+/* El panel de información pasa debajo del tablero (ver .crt en index.css) */
+@media (max-width: 1024px) {
+  :root {
+    --info-space: 0px;
+  }
+}
+
 @media (max-width: 640px) {
-  .game-container {
-    margin: 20px auto 16px;
+  :root {
+    --board-margin-top: 20px;
+    --board-margin-bottom: 16px;
   }
 }
 
