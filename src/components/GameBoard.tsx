@@ -3,15 +3,12 @@ import "../styles/GameBoardStyles.css";
 import Cell from "./Cell";
 import Piece from "./Piece";
 
-import { emptyCell, rowLabels } from "../utils/chessConstants";
-import type { Position, ValidPosition } from "../utils/chessTypes";
-
-import { getLegalMoves, simulateMove } from "../utils/chessMoves";
-import { isMoveAvailable } from "../utils/chessHelpers";
+import { getLegalMoves, getPieceColor, isSameSquare } from "../rules";
+import type { Square } from "../rules";
 
 import useChessStore from "../utils/globalStates";
-import { getGameStatus } from "../utils/chessGameStatus";
-import { isCastlingMove, simulateMoveWithCastling, updateCastlingRightsAfterCapture, updateCastlingRightsAfterMove } from "../utils/chessCastling";
+
+const rowLabels = ["a", "b", "c", "d", "e", "f", "g", "h"];
 
 // Distancia mínima (px) que debe moverse el puntero antes de considerar que
 // el usuario está arrastrando la pieza en vez de simplemente haciendo click
@@ -22,32 +19,15 @@ function GameBoard() {
 
   const board = chessStore((state) => state.board);
   const colorTurn = chessStore((state) => state.colorTurn);
-  const setBoard = chessStore((state) => state.setBoard);
-
-  const setTurn = chessStore((state) => state.setTurn);
-  const incrementRound = chessStore((state) => state.incrementRound);
-  const setGameState = chessStore((state) => state.setGameState);
-  const setWinner = chessStore((state) => state.setWinner);
-
   const castlingRights = chessStore((state) => state.castlingRights);
-  const setCastlingRights = chessStore((state) => state.setCastlingRights);
+  const playMove = chessStore((state) => state.playMove);
 
   // Estados para el manejo de la selección de celdas
-  const [activeCell, setActiveCell] = useState<Position>({
-    column: null,
-    row: null,
-  });
-
-  const [availableMoves, setAvailableMoves] = useState<ValidPosition[]>([]);
-
-  const [moveFrom, setMoveFrom] = useState<Position>({
-    column: null,
-    row: null,
-  });
+  const [selectedSquare, setSelectedSquare] = useState<Square | null>(null);
+  const [availableMoves, setAvailableMoves] = useState<Square[]>([]);
 
   const clearSelection = () => {
-    setActiveCell({ column: null, row: null });
-    setMoveFrom({ column: null, row: null });
+    setSelectedSquare(null);
     setAvailableMoves([]);
   };
   // -----------------------------------------
@@ -68,56 +48,18 @@ function GameBoard() {
   };
   // -----------------------------------------
 
-  // Pasa el turno al otro jugador; al volver a blancas se completa una ronda
-  const changeTurn = () => {
-    if (colorTurn === "W") {
-      setTurn("B");
-    } else {
-      setTurn("W");
-      incrementRound();
-    }
-  };
+  const isAvailable = (moves: Square[], square: Square) =>
+    moves.some((move) => isSameSquare(move, square));
 
-  const hasPieceSelected = moveFrom.column !== null && moveFrom.row !== null;
+  const isOwnPiece = (piece: string) => getPieceColor(piece) === colorTurn;
 
-  // Selecciona una pieza propia y calcula sus movimientos legales para resaltarlos
-  const selectPiece = (position: ValidPosition, piece: string) => {
-    const pieceType = piece[1];
-    const legalMoves = getLegalMoves(pieceType, position, castlingRights, board);
-
-    setMoveFrom(position);
-    setActiveCell(position);
+  const selectPiece = (square: Square, legalMoves: Square[]) => {
+    setSelectedSquare(square);
     setAvailableMoves(legalMoves);
   };
 
-  // Mueve la pieza seleccionada (`from`) a la casilla elegida (`to`) y actualiza
-  // el estado de la partida: tablero, derechos de enroque, turno y resultado
-  const movePiece = (from: ValidPosition, to: ValidPosition) => {
-    const movingPiece = board[from.column][from.row];
-    const capturedPiece = board[to.column][to.row];
-    const enemyColor = colorTurn === "W" ? "B" : "W";
-
-    const newBoard = isCastlingMove(movingPiece, from, to)
-      ? simulateMoveWithCastling(board, from, to)
-      : simulateMove(board, from, to);
-
-    setBoard(newBoard);
-
-    let newCastlingRights = updateCastlingRightsAfterMove(castlingRights, movingPiece, from);
-    newCastlingRights = updateCastlingRightsAfterCapture(newCastlingRights, capturedPiece, to);
-    setCastlingRights(newCastlingRights);
-
-    const status = getGameStatus(newBoard, newCastlingRights, enemyColor);
-
-    if (status === "checkmate") {
-      setWinner(colorTurn);
-    } else if (status === "stalemate") {
-      setWinner(null);
-    }
-
-    setGameState(status);
-
-    changeTurn();
+  const movePiece = (from: Square, to: Square) => {
+    playMove(from, to);
     clearSelection();
   };
 
@@ -127,32 +69,24 @@ function GameBoard() {
       return;
     }
 
-    const clickedPosition: ValidPosition = { column, row };
-    const clickedPiece = board[column][row];
+    const clickedSquare: Square = { column, row };
 
     // Click sobre la pieza ya seleccionada: la deselecciona
-    if (column === moveFrom.column && row === moveFrom.row) {
+    if (selectedSquare && isSameSquare(clickedSquare, selectedSquare)) {
       clearSelection();
       return;
     }
 
     // Click sobre una pieza propia: la selecciona (o cambia la selección)
-    if (clickedPiece !== emptyCell && clickedPiece.startsWith(colorTurn)) {
-      selectPiece(clickedPosition, clickedPiece);
+    if (isOwnPiece(board[column][row])) {
+      selectPiece(clickedSquare, getLegalMoves({ board, castlingRights }, clickedSquare));
       return;
     }
 
-    // Sin pieza seleccionada todavía, un click en vacío/rival no hace nada
-    if (!hasPieceSelected) {
-      return;
-    }
+    // Sin pieza seleccionada o con un destino no permitido, el click no hace nada
+    if (!selectedSquare || !isAvailable(availableMoves, clickedSquare)) return;
 
-    // Click sobre un destino no permitido para la pieza seleccionada
-    if (!isMoveAvailable(availableMoves, column, row)) {
-      return;
-    }
-
-    movePiece({ column: moveFrom.column!, row: moveFrom.row! }, clickedPosition);
+    movePiece(selectedSquare, clickedSquare);
   };
 
   // Empieza a "levantar" una pieza propia con el puntero. Mientras el
@@ -160,26 +94,34 @@ function GameBoard() {
   // un click normal (lo maneja handleCellClick); al superarlo, la pieza se
   // despega de su casilla y sigue al cursor hasta que se suelta.
   const handlePiecePointerDown = (column: number, row: number, event: React.PointerEvent) => {
+    // Al soltar en otra casilla, el navegador no envía el click a ninguna
+    // <Cell>; se reinicia aquí para no ignorar el siguiente click real
+    suppressNextClickRef.current = false;
+
+    // Solo el botón principal del ratón o el primer dedo
+    if (!event.isPrimary || event.button !== 0) return;
+
     const piece = board[column][row];
 
-    if (piece === emptyCell || !piece.startsWith(colorTurn)) return;
+    if (!isOwnPiece(piece)) return;
 
-    const pieceType = piece[1];
-    const legalMoves = getLegalMoves(pieceType, { column, row }, castlingRights, board);
+    const from: Square = { column, row };
+    const legalMoves = getLegalMoves({ board, castlingRights }, from);
 
+    const pointerId = event.pointerId;
     const startX = event.clientX;
     const startY = event.clientY;
     let isDragging = false;
 
     const handlePointerMove = (moveEvent: PointerEvent) => {
+      if (moveEvent.pointerId !== pointerId) return;
+
       if (!isDragging) {
         const distance = Math.hypot(moveEvent.clientX - startX, moveEvent.clientY - startY);
         if (distance < DRAG_START_THRESHOLD) return;
 
         isDragging = true;
-        setMoveFrom({ column, row });
-        setActiveCell({ column, row });
-        setAvailableMoves(legalMoves);
+        selectPiece(from, legalMoves);
         setDraggingPiece({ column, row, cell: piece });
         document.body.style.cursor = "grabbing";
       }
@@ -187,14 +129,31 @@ function GameBoard() {
       positionGhost(moveEvent.clientX, moveEvent.clientY);
     };
 
-    const handlePointerUp = (upEvent: PointerEvent) => {
+    const stopDragging = () => {
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("pointercancel", handlePointerCancel);
 
       if (!isDragging) return;
 
       document.body.style.cursor = "";
       setDraggingPiece(null);
+    };
+
+    // El navegador interrumpió el gesto: la pieza vuelve a su casilla
+    const handlePointerCancel = (cancelEvent: PointerEvent) => {
+      if (cancelEvent.pointerId !== pointerId) return;
+
+      stopDragging();
+      if (isDragging) clearSelection();
+    };
+
+    const handlePointerUp = (upEvent: PointerEvent) => {
+      if (upEvent.pointerId !== pointerId) return;
+
+      stopDragging();
+      if (!isDragging) return;
+
       suppressNextClickRef.current = true;
 
       const dropSquare = document
@@ -202,18 +161,18 @@ function GameBoard() {
         ?.closest<HTMLElement>("[data-column][data-row]");
 
       if (dropSquare) {
-        const toColumn = Number(dropSquare.dataset.column);
-        const toRow = Number(dropSquare.dataset.row);
-        const droppedOnOrigin = toColumn === column && toRow === row;
+        const to: Square = {
+          column: Number(dropSquare.dataset.column),
+          row: Number(dropSquare.dataset.row),
+        };
 
-        if (!droppedOnOrigin && isMoveAvailable(legalMoves, toColumn, toRow)) {
-          movePiece({ column, row }, { column: toColumn, row: toRow });
-        }
+        if (isAvailable(legalMoves, to)) movePiece(from, to);
       }
     };
 
     window.addEventListener("pointermove", handlePointerMove);
     window.addEventListener("pointerup", handlePointerUp);
+    window.addEventListener("pointercancel", handlePointerCancel);
   };
 
   return (
@@ -229,14 +188,10 @@ function GameBoard() {
           {board.map((column, columnIndex) => (
             <ul className="column" key={`column-${columnIndex}`}>
               {column.map((cell, rowIndex) => {
+                const square: Square = { column: columnIndex, row: rowIndex };
                 const isActive =
-                  activeCell.column === columnIndex &&
-                  activeCell.row === rowIndex;
-
-                const isAvailableMove = availableMoves.some(
-                  (move) =>
-                    move.column === columnIndex && move.row === rowIndex,
-                );
+                  selectedSquare !== null && isSameSquare(selectedSquare, square);
+                const isAvailableMove = isAvailable(availableMoves, square);
 
                 const isBeingDragged =
                   draggingPiece?.column === columnIndex && draggingPiece?.row === rowIndex;

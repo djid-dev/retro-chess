@@ -1,6 +1,6 @@
 import useChessStore from "../utils/globalStates";
 import "../styles/GameInfoStyles.css";
-import type { GameStatus } from "../utils/chessTypes";
+import type { GameStatus } from "../rules";
 
 const STATUS_LABELS: Record<GameStatus, string> = {
   playing: "En juego",
