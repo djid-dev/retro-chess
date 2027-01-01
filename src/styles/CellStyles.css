@@ -1,62 +1,3 @@
-
-
-.piece {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-
-  filter: drop-shadow(1px 0 0 #d8c48c) drop-shadow(-1px 0 0 #d8c48c)
-    drop-shadow(0 1px 0 #d8c48c) drop-shadow(0 -1px 0 #d8c48c);
-}
-
-.black-piece {
-  filter: brightness(2) sepia(0.5) drop-shadow(1px 0 0 #d6c08a) drop-shadow(-0.5px 0 0 #d6c08a)
-    drop-shadow(0 0.5px 0 #d6c08a) drop-shadow(0 -1px 0 #d6c08a)
-    drop-shadow(0.5px 1px 0 #d6c08a) drop-shadow(-1px -1px 0 #d6c08a)
-    drop-shadow(0.5px -1px 0 #d6c08a) drop-shadow(-1px 1px 0 #d6c08a);
-}
-/* 
-.highlighted{
-    outline: 2px solid #9d4edd;
-    outline-offset: -2px;
-    box-shadow: inset 0 0 0 2px rgba(244, 211, 94, 0.45);
-} */
-
-
-
-.white-piece {
-  filter:
-  sepia(.5)
-  brightness(0.958)
-    drop-shadow(1px 0 0 #3a281f)
-    drop-shadow(-1px 0 0 #3a281f)
-    drop-shadow(0 1px 0 #3a281f)
-    drop-shadow(0 -1px 0 #3a281f)
-    drop-shadow(1px 1px 0 #1e1510);
-}
-
-.piece img {
-  width: 84%;
-  height: 84%;
-  object-fit: contain;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
-}
-
-.available-move::after {
-  content: "";
-  width: clamp(8px, calc(var(--square-size) * 0.18), 16px);
-  height: clamp(8px, calc(var(--square-size) * 0.18), 16px);
-  border-radius: 50%;
-  background: rgba(234, 0, 255, 0.65);
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-}
-
 .square {
   position: relative;
   width: var(--square-size);
@@ -64,18 +5,20 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  border: clamp(2px, calc(var(--square-size) * 0.035), 4px) solid transparent;
-  box-shadow: inset 0px 0px 0px 4px rgba(157, 77, 221, 0.15);
-  cursor: pointer;
   box-sizing: border-box;
+  cursor: pointer;
   /* Evita que el navegador intente seleccionar texto o hacer scroll táctil
      mientras se arrastra una pieza con el puntero */
   user-select: none;
   touch-action: none;
-  transition:
-    border 0.15s ease-in-out,
-    box-shadow 0.15s ease-in-out,
-    filter 0.15s ease-in-out;
+}
+
+.white-square {
+  background-color: color-mix(in srgb, var(--ink) 42%, var(--paper));
+}
+
+.black-square {
+  background-color: color-mix(in srgb, var(--ink) 5%, var(--paper));
 }
 
 .square:not(.empty-cell) {
@@ -86,23 +29,156 @@
   cursor: grabbing;
 }
 
-.square:hover:not(.selected):not(.available-move){
-  border: 2px solid #9d4eddc4;
-  box-shadow: inset 0px 0px 0px 3px rgba(244, 211, 94, 0.5);
+.square:hover {
+  box-shadow: inset 0 0 0 3px var(--ink);
 }
 
-.selected{
-  border: 4px solid #9d4eddc4;
-  box-shadow: inset 0px 0px 0px 3px rgba(244, 211, 94, 0.5);
-
+/* Selección en vídeo inverso, como la fila activa del terminal */
+.square.selected {
+  background-color: var(--ink);
 }
 
-.white-square {
-  background-color: #fae2a0;
+/* Destino libre: un bloque */
+.available-move::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: calc(var(--square-size) * 0.22);
+  height: calc(var(--square-size) * 0.22);
+  background: var(--ink);
+  box-shadow: 0 0 0 2px var(--paper);
+  pointer-events: none;
 }
 
-.black-square {
-  background-color: #805c40;
+/* Captura posible: marco y franjas */
+.square.available-move:not(.empty-cell) {
+  background-image: repeating-linear-gradient(0deg, var(--ink) 0 4px, transparent 4px 8px);
+  box-shadow: inset 0 0 0 3px var(--ink);
+}
+
+.available-move:not(.empty-cell)::after {
+  content: none;
+}
+
+/* Rey atacado: la casilla parpadea en rojo */
+.square.in-check {
+  background-color: var(--ink);
+  animation: check-blink 1s steps(1) infinite;
+}
+
+@keyframes check-blink {
+  50% {
+    background-color: color-mix(in srgb, var(--ink) 35%, var(--paper));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .square.in-check {
+    animation: none;
+  }
+}
+
+/* Piezas retro en bloques: los tonos salen de la tinta de la pantalla */
+.retro-piece {
+  width: 84%;
+  height: 84%;
+  overflow: visible;
+}
+
+.retro-piece-silhouette {
+  fill: var(--paper);
+  stroke: var(--paper);
+  stroke-width: 3;
+}
+
+/* Blancas: relleno claro con las líneas del dibujo en oscuro */
+.white-piece .tone-1 {
+  fill: color-mix(in srgb, var(--ink) 38%, var(--paper));
+}
+
+.white-piece .tone-2 {
+  fill: color-mix(in srgb, var(--ink) 85%, var(--paper));
+}
+
+.white-piece .tone-3 {
+  fill: color-mix(in srgb, var(--ink) 78%, white);
+}
+
+.white-piece .tone-4 {
+  fill: color-mix(in srgb, var(--ink) 48%, white);
+}
+
+.white-piece .tone-5 {
+  fill: color-mix(in srgb, var(--ink) 16%, white);
+}
+
+/* Negras: al revés, cuerpo oscuro con el contorno y las líneas encendidos */
+.black-piece .retro-piece-silhouette {
+  stroke-width: 6;
+}
+
+.white-piece .retro-piece-rim {
+  display: none;
+}
+
+.black-piece .retro-piece-rim {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 2.8;
+  /* El relleno tapa la mitad interior del trazo: el contorno queda por fuera */
+  paint-order: stroke;
+}
+
+.black-piece .tone-1 {
+  fill: var(--ink);
+}
+
+.black-piece .tone-2 {
+  fill: color-mix(in srgb, var(--ink) 8%, var(--paper));
+}
+
+.black-piece .tone-3 {
+  fill: color-mix(in srgb, var(--ink) 16%, var(--paper));
+}
+
+.black-piece .tone-4 {
+  fill: color-mix(in srgb, var(--ink) 28%, var(--paper));
+}
+
+.black-piece .tone-5 {
+  fill: color-mix(in srgb, var(--ink) 42%, var(--paper));
+}
+
+/* Piezas originales: el dibujo es el PNG original; aquí solo se añade un contorno para
+   que cada bando destaque sobre las dos casillas */
+.piece {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.white-piece img {
+  --rim: var(--paper);
+  filter: sepia(0.55) saturate(1.5) brightness(1.08) drop-shadow(1px 0 0 var(--rim))
+    drop-shadow(-1px 0 0 var(--rim)) drop-shadow(0 -1px 0 var(--rim))
+    drop-shadow(0 1px 0 var(--rim));
+}
+
+.black-piece img {
+  --rim: var(--ink);
+  filter: brightness(1.5) sepia(0.8) drop-shadow(1px 0 0 var(--rim))
+    drop-shadow(-1px 0 0 var(--rim)) drop-shadow(0 -1px 0 var(--rim))
+    drop-shadow(0 1px 0 var(--rim));
+}
+
+.piece img {
+  width: 84%;
+  height: 84%;
+  object-fit: contain;
+  image-rendering: pixelated;
 }
 
 /* Pieza que sigue al cursor mientras se arrastra (ver GameBoard.tsx). Se
@@ -117,7 +193,6 @@
   height: var(--square-size);
   pointer-events: none;
   z-index: 1000;
-  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
 }
 
 .drag-ghost.active {

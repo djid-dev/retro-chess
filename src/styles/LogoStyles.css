@@ -1,0 +1,46 @@
+/* Logo de bloques a franjas, del mismo ancho que el terminal */
+.logo {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+}
+
+.logo-word {
+  display: block;
+  width: 300px;
+  fill: var(--ink);
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--ink) 60%, transparent));
+}
+
+/* Resultado de la partida: entra parpadeando y se queda fijo */
+.logo-checkmate,
+.logo-stalemate {
+  animation: logo-blink 0.5s steps(1) 4;
+}
+
+@keyframes logo-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo {
+    animation: none;
+  }
+}
+
+/* En vertical va en una sola línea encima del tablero */
+@media (max-width: 1024px) and (orientation: portrait) {
+  .logo {
+    flex-direction: row;
+    gap: 2vw;
+    order: -1;
+    margin-top: 28px;
+  }
+
+  .logo-word {
+    width: min(40vw, 260px);
+  }
+}

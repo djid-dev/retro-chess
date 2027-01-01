@@ -1,9 +1,9 @@
 :root {
   /* Espacio alrededor del tablero */
-  --board-margin-top: clamp(16px, 10.5vh, 100px);
+  --board-margin-top: clamp(16px, 6vh, 60px);
   --board-margin-bottom: 20px;
   /* Ancho reservado para el panel de información cuando va al lado */
-  --info-space: 300px;
+  --info-space: 350px;
 
   /* Casilla más grande que cabe a lo ancho y a lo alto, descontando índices,
      bordes y márgenes */
@@ -13,12 +13,10 @@
   /* Tamaño ideal de 70px a 110px; solo baja de 70px si no cabe en pantalla */
   --square-size: max(
     28px,
-    min(clamp(70px, 8vh, 110px), var(--square-fit-width), var(--square-fit-height))
+    min(clamp(70px, 9.4vh, 110px), var(--square-fit-width), var(--square-fit-height))
   );
-  --board-gap: 0px;
   --index-gap: clamp(8px, 1.5vw, 10px);
   --index-size: clamp(30px, min(4vw, 3vh), 40px);
-  --index-bg: #fae2a0;
   --index-font-size: clamp(16px, min(3.5vw, 2.6vh), 30px);
 }
 
@@ -27,11 +25,9 @@
   display: flex;
   flex-direction: column;
   width: fit-content;
-  max-width: 100%;
-  margin: var(--board-margin-top) auto var(--board-margin-bottom);
+  margin: var(--board-margin-top) 0 var(--board-margin-bottom);
   padding: 0 12px;
   box-sizing: border-box;
-  overflow-x: auto;
 }
 
 /* El panel de información pasa debajo del tablero (ver .crt en index.css) */
@@ -48,84 +44,49 @@
   }
 }
 
-/* Índices superiores: A B C D E F G H */
-.column-index {
+/* Índices en vídeo inverso, como las barras del terminal */
+.column-index,
+.row-index {
   display: grid;
-  grid-template-columns: repeat(8, var(--square-size));
-  gap: var(--board-gap);
-  justify-content: space-between;
-
+  margin: 0;
   list-style: none;
-  padding: 10px 0;
-  margin: 10px 0 10px calc(var(--index-size) + var(--index-gap));
-
-  background-color: var(--index-bg);
-  color: #333;
-  border-radius: 6px;
-
+  background: var(--ink);
+  color: var(--paper);
   font-size: var(--index-font-size);
-  text-shadow: none;
+  box-shadow: 0 0 18px color-mix(in srgb, var(--ink) 35%, transparent);
 }
 
-.column-index li {
-  width: var(--square-size);
+.column-index li,
+.row-index li {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+/* Los 3px compensan el marco del tablero */
+.column-index {
+  grid-template-columns: repeat(8, var(--square-size));
+  padding: 4px 3px;
+  margin: var(--index-gap) 0 0 calc(var(--index-size) + var(--index-gap));
+}
+
+.row-index {
+  grid-template-rows: repeat(8, var(--square-size));
+  width: var(--index-size);
+  padding: 3px 0;
 }
 
 /* Contenedor de índices laterales + tablero */
 .board-container {
   display: flex;
-  flex-direction: row;
-  align-items: stretch;
   gap: var(--index-gap);
-}
-
-/* Índices laterales: 1 2 3 4 5 6 7 8 */
-.row-index {
-  display: grid;
-  grid-template-rows: repeat(8, var(--square-size));
-  
-  
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  align-content: space-between;
-  
-  background-color: var(--index-bg);
-  color: #333;
-  border-radius: 6px;
-
-  font-size: var(--index-font-size);
-  text-shadow: none;
-  box-sizing: border-box;
-  padding-bottom: 10px;
-}
-
-.row-index li {
-  width: var(--index-size);
-  height: var(--square-size);
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 /* Tablero */
 .game-board {
   display: flex;
-  width: fit-content;
-  height: fit-content;
-
-  list-style: none;
-  padding: 0;
-  margin: 0;
-
-  box-sizing: border-box;
-  border: 3px solid #fae2a0;
-  box-shadow: 0px 0px 30px 1px #fae2a0;
-  border-radius: 4px;
+  border: 3px solid var(--ink);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--ink) 40%, transparent);
 }
 
 /* Columnas internas del tablero */
