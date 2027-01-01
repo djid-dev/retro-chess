@@ -1,0 +1,40 @@
+/* Alto fijo para que el panel no se mueva al jugar; en pantallas bajas se acorta */
+.move-history {
+  height: clamp(106px, 100vh - 544px, 226px);
+  box-sizing: border-box;
+  margin: 0;
+  padding: 8px 14px;
+  overflow-y: auto;
+  border-top: 2px solid var(--ink);
+  list-style: none;
+  /* Más claro y sin resplandor para que se lea bien entre las franjas */
+  color: color-mix(in srgb, var(--ink) 55%, white);
+  font-size: 28px;
+  line-height: 30px;
+  text-shadow: none;
+  scrollbar-color: var(--ink) transparent;
+  scrollbar-width: thin;
+}
+
+.move-history:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -6px;
+}
+
+.move-history-round {
+  display: grid;
+  grid-template-columns: 1.8em 1fr 1fr;
+}
+
+.move-history-empty {
+  text-align: center;
+}
+
+/* Última jugada en vídeo inverso */
+.last-move {
+  padding: 0 5px;
+  margin-left: -5px;
+  background: var(--ink);
+  color: var(--paper);
+  text-shadow: none;
+}

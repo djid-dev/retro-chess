@@ -3,4 +3,4 @@
 export { getEnemyColor, getPieceColor, getPieceType, isSameSquare } from "./board";
 export { initialGameState, playMove } from "./game";
 export { getLegalMoves } from "./legalMoves";
-export type { Color, GameState, GameStatus, PieceType, Square } from "./types";
+export type { Color, GameState, GameStatus, MoveRecord, PieceType, Square } from "./types";

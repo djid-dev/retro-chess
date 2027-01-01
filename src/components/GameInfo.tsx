@@ -1,3 +1,5 @@
+import MoveHistory from "./MoveHistory";
+import RestartButton from "./RestartButton";
 import useChessStore from "../utils/globalStates";
 import "../styles/GameInfoStyles.css";
 import { getEnemyColor } from "../rules";
@@ -74,10 +76,13 @@ function GameInfo() {
         </div>
       </dl>
 
+      <MoveHistory />
+
       <button type="button" className="terminal-option" onClick={nextPieceStyle}>
         <span>Piezas</span>
         <span>{PIECE_STYLE_LABELS[pieceStyle]} &gt;</span>
       </button>
+      <RestartButton />
 
       <p className="terminal-prompt" aria-live="polite">
         {title}
