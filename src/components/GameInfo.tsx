@@ -1,6 +1,8 @@
 import useChessStore from "../utils/globalStates";
 import "../styles/GameInfoStyles.css";
-import type { GameStatus } from "../rules";
+import { getEnemyColor } from "../rules";
+import type { Color, GameStatus } from "../rules";
+import type { PieceStyle } from "../utils/globalStates";
 
 const STATUS_LABELS: Record<GameStatus, string> = {
   playing: "En juego",
@@ -9,13 +11,30 @@ const STATUS_LABELS: Record<GameStatus, string> = {
   stalemate: "Tablas",
 };
 
-// Reutiliza las clases .neon-* ya definidas en index.css para que cada
-// estado del juego tenga un color distinto y consistente con el resto de la UI
-const STATUS_COLORS: Record<GameStatus, string> = {
-  playing: "neon-green",
-  check: "neon-orange",
-  checkmate: "neon-red",
-  stalemate: "neon-magenta",
+const COLOR_LABELS: Record<Color, string> = {
+  W: "Blancas",
+  B: "Negras",
+};
+
+const PIECE_STYLE_LABELS: Record<PieceStyle, string> = {
+  blocks: "Bloques",
+  original: "Originales",
+};
+
+// Mensaje de dos líneas del pie del terminal
+const getPrompt = (status: GameStatus, colorTurn: Color): [string, string] => {
+  const player = COLOR_LABELS[colorTurn].toLowerCase();
+
+  switch (status) {
+    case "playing":
+      return [`Juegan las ${player}`, "Elige una pieza"];
+    case "check":
+      return [`¡Jaque a las ${player}!`, "Protege a tu rey"];
+    case "checkmate":
+      return ["Fin de la partida", `Ganan las ${COLOR_LABELS[getEnemyColor(colorTurn)].toLowerCase()}`];
+    case "stalemate":
+      return ["Fin de la partida", "Rey ahogado: tablas"];
+  }
 };
 
 function GameInfo() {
@@ -26,35 +45,47 @@ function GameInfo() {
   const colorTurn = store((state) => state.colorTurn);
   const round = store((state) => state.round);
 
-  const turnColorClass = colorTurn === "W" ? "neon-cyan" : "neon-magenta";
-  const winnerColorClass = winner ? "neon-green" : "";
+  const pieceStyle = store((state) => state.pieceStyle);
+  const nextPieceStyle = store((state) => state.nextPieceStyle);
+
+  const [title, detail] = getPrompt(gameState, colorTurn);
 
   return (
-    <div className="game-info">
-      <h2 className="game-status">
-        <span className="info-label">Estado del juego</span>
-        <span className={`info-value ${STATUS_COLORS[gameState]}`}>
-          {STATUS_LABELS[gameState]}
+    <section className="terminal" aria-label="Información de la partida">
+      <header className="terminal-header">
+        <span>Partida</span>
+        <span>
+          Ronda <span className="info-value">{round}</span>
         </span>
-      </h2>
+      </header>
 
-      <h2 className="game-winner">
-        <span className="info-label">Ganador</span>
-        <span className={`info-value ${winnerColorClass}`}>{winner ?? "—"}</span>
-      </h2>
+      <dl className="terminal-rows">
+        <div className="terminal-row">
+          <dt>Estado</dt>
+          <dd className="info-value">{STATUS_LABELS[gameState]}</dd>
+        </div>
+        <div className={`terminal-row ${winner ? "" : "terminal-row-active"}`}>
+          <dt>Turno</dt>
+          <dd className="info-value">{COLOR_LABELS[colorTurn]}</dd>
+        </div>
+        <div className={`terminal-row ${winner ? "terminal-row-active" : ""}`}>
+          <dt>Ganador</dt>
+          <dd className="info-value">{winner ? COLOR_LABELS[winner] : "—"}</dd>
+        </div>
+      </dl>
 
-      <h2 className="game-turn">
-        <span className="info-label">Turno</span>
-        <span className={`info-value ${turnColorClass}`}>
-          {colorTurn === "W" ? "Blancas" : "Negras"}
-        </span>
-      </h2>
+      <button type="button" className="terminal-option" onClick={nextPieceStyle}>
+        <span>Piezas</span>
+        <span>{PIECE_STYLE_LABELS[pieceStyle]} &gt;</span>
+      </button>
 
-      <h2 className="game-round">
-        <span className="info-label">Ronda</span>
-        <span className="info-value">{round}</span>
-      </h2>
-    </div>
+      <p className="terminal-prompt" aria-live="polite">
+        {title}
+        <br />
+        {detail}
+        <span className="terminal-cursor" aria-hidden="true" />
+      </p>
+    </section>
   );
 }
 

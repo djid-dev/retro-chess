@@ -19,6 +19,7 @@ function GameBoard() {
 
   const board = chessStore((state) => state.board);
   const colorTurn = chessStore((state) => state.colorTurn);
+  const gameState = chessStore((state) => state.gameState);
   const castlingRights = chessStore((state) => state.castlingRights);
   const playMove = chessStore((state) => state.playMove);
 
@@ -50,6 +51,10 @@ function GameBoard() {
 
   const isAvailable = (moves: Square[], square: Square) =>
     moves.some((move) => isSameSquare(move, square));
+
+  // Rey atacado, tanto en jaque como en jaque mate
+  const kingInCheck =
+    gameState === "check" || gameState === "checkmate" ? `${colorTurn}K` : null;
 
   const isOwnPiece = (piece: string) => getPieceColor(piece) === colorTurn;
 
@@ -205,6 +210,7 @@ function GameBoard() {
                     isActive={isActive}
                     isAvailableMove={isAvailableMove}
                     isBeingDragged={isBeingDragged}
+                    isInCheck={cell === kingInCheck}
                     setActiveCell={handleCellClick}
                     onPiecePointerDown={handlePiecePointerDown}
                   />

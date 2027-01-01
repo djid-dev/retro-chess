@@ -1,0 +1,127 @@
+/* Monitor monocromo: todo se dibuja con una tinta (--ink) sobre un fondo
+   (--paper), y el estado de la partida decide cuáles */
+.crt {
+  --ink: #ffb52e;
+  --paper: #120a02;
+
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(20px, 4vw, 90px);
+  width: 100%;
+  min-height: 100vh;
+  color: var(--ink);
+  /* Resplandor del fósforo en el centro del tubo */
+  background: radial-gradient(
+      circle at 50% 45%,
+      color-mix(in srgb, var(--ink) 11%, transparent),
+      transparent 70%
+    )
+    fixed var(--paper);
+}
+
+/* Jaque: aviso parcial, solo en el panel y en la casilla del rey.
+   Jaque mate: se enciende toda la pantalla */
+.crt-check .terminal,
+.crt-check .in-check,
+.crt-checkmate {
+  --ink: #ff4a3d;
+  --paper: #1a0303;
+}
+
+.crt-stalemate {
+  --ink: #3dffa2;
+  --paper: #02140b;
+}
+
+@media (max-width: 1024px) {
+  .crt {
+    flex-direction: column;
+    justify-content: space-evenly;
+    align-items: center;
+    gap: 0;
+  }
+}
+
+/* Capas del monitor: van por encima de todo (también de la pieza arrastrada)
+   y dejan pasar el puntero */
+.crt-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1001;
+  pointer-events: none;
+}
+
+/* Líneas de barrido marcadas + máscara de fósforos RGB */
+.crt-scanlines {
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.42) 0 1px, rgba(0, 0, 0, 0.12) 2px, transparent 3px 4px),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 0, 60, 0.04) 0 1px,
+      rgba(0, 255, 120, 0.025) 1px 2px,
+      rgba(0, 120, 255, 0.04) 2px 3px
+    );
+  animation: crt-flicker 5s ease-in-out infinite;
+}
+
+/* Banda de luz que recorre la pantalla de arriba abajo */
+.crt-beam {
+  overflow: hidden;
+}
+
+.crt-beam::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 22vh;
+  background: linear-gradient(transparent, rgba(255, 240, 210, 0.05) 80%, transparent);
+  animation: crt-beam 9s linear infinite;
+}
+
+/* Cristal: esquinas redondeadas, bordes oscurecidos y un reflejo suave */
+.crt-glass {
+  border-radius: clamp(16px, 4vmin, 48px);
+  background: radial-gradient(
+    120% 60% at 50% -12%,
+    rgba(255, 240, 210, 0.06),
+    transparent 60%
+  );
+  box-shadow:
+    0 0 0 60px #000,
+    inset 0 0 3px 1px rgba(255, 235, 200, 0.22),
+    inset 0 0 clamp(40px, 12vmin, 140px) rgba(0, 0, 0, 0.8);
+}
+
+@keyframes crt-flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 0.88;
+  }
+  60% {
+    opacity: 0.96;
+  }
+}
+
+@keyframes crt-beam {
+  from {
+    transform: translateY(-22vh);
+  }
+  to {
+    transform: translateY(100vh);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crt-scanlines {
+    animation: none;
+  }
+
+  .crt-beam {
+    display: none;
+  }
+}

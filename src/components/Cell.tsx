@@ -8,6 +8,7 @@ interface CellProps {
   isActive: boolean;
   isAvailableMove: boolean;
   isBeingDragged: boolean;
+  isInCheck: boolean;
   setActiveCell: (column: number, row: number) => void;
   onPiecePointerDown: (column: number, row: number, event: React.PointerEvent) => void;
 }
@@ -19,6 +20,7 @@ function Cell({
   isActive,
   isAvailableMove,
   isBeingDragged,
+  isInCheck,
   setActiveCell,
   onPiecePointerDown,
 }: CellProps) {
@@ -43,6 +45,7 @@ function Cell({
         ${cell === "●" ? "empty-cell" : cell}
         ${isActive ? "selected" : ""}
         ${isAvailableMove ? "available-move" : ""}
+        ${isInCheck ? "in-check" : ""}
       `}
       onClick={handleSquareClick}
       onPointerDown={handlePointerDown}
