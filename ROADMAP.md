@@ -14,7 +14,7 @@ Las fases van en orden: cada una se apoya en la anterior.
 
 ## Fase 2: Preparar la base
 
-- [ ] Instalar Vitest y cubrir las reglas actuales: movimientos, jaque, mate, ahogado y enroque
+- [x] Instalar Vitest y cubrir las reglas actuales: movimientos, jaque, mate, ahogado y enroque
 - [x] Separar las reglas en `src/rules/`, con un archivo por pieza, jugada especial y final de partida
 - [x] Mover la ejecución de jugadas de `GameBoard.tsx` a una única acción del store
 - [ ] Guardar el historial de jugadas (origen, destino, pieza, captura)
